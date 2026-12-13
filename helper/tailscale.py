@@ -1,4 +1,4 @@
-"""Tailscale helpers for reaching the Cyra hub.
+"""Tailscale helpers for reaching the Pepper hub.
 
 The hub is only reachable over Skyler's Tailnet. Volunteers join it with a
 Skyler-generated auth key tagged ``tag:helper``.

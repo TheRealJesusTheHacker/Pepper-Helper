@@ -1,4 +1,4 @@
-# Cyra Helper v1 — volunteer client requirements (Python 3.11)
+# Pepper Helper v1 — volunteer client requirements (Python 3.11)
 # Pinned to the exact versions the v0.1.0 release build was verified
 # against (CI run 38158681819, 2026-10-11); dependabot proposes bumps.
 # Exception: Pillow was bumped 12.3.0 -> 13.0.0 on 2026-10-23 (v0.1.2)

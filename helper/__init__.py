@@ -1,7 +1,7 @@
-"""Cyra Helper v1 — volunteer compute client for Cyra
+"""Pepper Helper v1 — volunteer compute client for Pepper
 
-Your PC donates idle GPU/CPU to Cyra's batch media-render queue.
-Your machine never sees Cyra's memory, conversations, tools, or files —
+Your PC donates idle GPU/CPU to Pepper's batch media-render queue.
+Your machine never sees Pepper's memory, conversations, tools, or files —
 only render prompts and coarse resource stats.
 """
 

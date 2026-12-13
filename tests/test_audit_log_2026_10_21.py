@@ -3,7 +3,7 @@
 The log answers one exposure: a compromised hub could make volunteers
 render arbitrary content with zero local trace. The decided shape is
 option (a): a LOCAL log of job id / model / timestamp / prompt, written
-ONLY when the volunteer enables it (CYRA_HELPER_AUDIT_LOG env var or
+ONLY when the volunteer enables it (PEPPER_HELPER_AUDIT_LOG env var or
 the host-set opt-in flag). Default OFF must be byte-for-byte today's
 behaviour: nothing written, no code path in the feature reached.
 
@@ -37,7 +37,7 @@ def _audit_off_by_default(monkeypatch):
 
 
 def _audit_file(tmp_path):
-    return tmp_path / "CyraHelper" / "audit_log.jsonl"
+    return tmp_path / "PepperHelper" / "audit_log.jsonl"
 
 
 # ------------------------------------------------------------- the OFF pin

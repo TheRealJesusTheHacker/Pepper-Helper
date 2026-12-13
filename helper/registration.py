@@ -1,6 +1,6 @@
-"""Identity + registration for a Cyra Helper volunteer node.
+"""Identity + registration for a Pepper Helper volunteer node.
 
-Identity lives at %APPDATA%/CyraHelper/helper.json:
+Identity lives at %APPDATA%/PepperHelper/helper.json:
     {"body_id": "helper-<12 hex>", "token": "<urlsafe>", "hub_base": "...", "name": "..."}
 
 The file is written with best-effort 0600 permissions (os.chmod is a
@@ -78,8 +78,17 @@ class BlockedError(Exception):
 
 
 def app_dir() -> Path:
-    base = os.environ.get("APPDATA") or str(Path.home())
-    d = Path(base) / "CyraHelper"
+    base = Path(os.environ.get("APPDATA") or str(Path.home()))
+    d = base / "PepperHelper"
+    # Cyra -> Pepper rename (2026-12-13): a volunteer who registered under the
+    # old name keeps the same identity (body_id) instead of silently joining
+    # the hub as a brand-new node. Move the old folder once, if it exists.
+    legacy = base / "CyraHelper"
+    if not d.exists() and legacy.is_dir():
+        try:
+            legacy.rename(d)
+        except OSError:
+            return legacy  # in use or locked: keep working from the old folder
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -215,7 +224,7 @@ def register(hub_base: str, name: str, capabilities: dict) -> dict:
 
     Raises:
         ProtocolMismatchError: hub returned 400 — the hub's message is
-            passed through so the volunteer sees "update your Cyra Helper".
+            passed through so the volunteer sees "update your Pepper Helper".
         BlockedError: hub returned 403 — this body_id is blocklisted.
         ValueError: name is empty or longer than 64 chars.
     """

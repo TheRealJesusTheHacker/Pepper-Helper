@@ -59,13 +59,13 @@ jobs:
         run: pip install --require-hashes -r packaging/requirements-ci.lock.txt
 
       - name: Build with PyInstaller
-        run: pyinstaller packaging/cyra-helper.spec --noconfirm --clean
+        run: pyinstaller packaging/pepper-helper.spec --noconfirm --clean
 
       - name: Zip + hash
         shell: pwsh
         run: |
-          $zip = "CyraHelper-$env:HELPER_VERSION-win64.zip"
-          Compress-Archive -Path "dist\CyraHelper\*" -DestinationPath $zip -Force
+          $zip = "PepperHelper-$env:HELPER_VERSION-win64.zip"
+          Compress-Archive -Path "dist\PepperHelper\*" -DestinationPath $zip -Force
           (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  $zip" |
             Out-File -FilePath "SHA256SUMS-win64" -Encoding ascii
 
@@ -86,5 +86,5 @@ jobs:
         with:
           tag_name: ${{ inputs.version }}
           files: |
-            CyraHelper-${{ env.HELPER_VERSION }}-win64.zip
+            PepperHelper-${{ env.HELPER_VERSION }}-win64.zip
             SHA256SUMS-win64

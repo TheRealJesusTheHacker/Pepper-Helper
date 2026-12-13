@@ -1,10 +1,10 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller ONE-DIR spec for CyraHelper.
+"""PyInstaller ONE-DIR spec for PepperHelper.
 
 Why one-dir: torch/diffusers ship large native DLLs (CUDA runtimes etc.).
 One-dir keeps them as real files the loader can find, instead of unpacking
 a one-file bundle into a temp dir on every launch. The debug twin
-(CyraHelper-debug, console=True) ships alongside for crash logging.
+(PepperHelper-debug, console=True) ships alongside for crash logging.
 """
 
 from pathlib import Path
@@ -60,7 +60,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="CyraHelper",
+    name="PepperHelper",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -78,7 +78,7 @@ debug_exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="CyraHelper-debug",
+    name="PepperHelper-debug",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -99,5 +99,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="CyraHelper",
+    name="PepperHelper",
 )

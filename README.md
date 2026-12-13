@@ -1,30 +1,30 @@
-# Cyra Helper
+# Pepper Helper
 
-**Donate your Windows PC's idle GPU to power Cyra — a real, personally owned local AI.**
+**Donate your Windows PC's idle GPU to power Pepper — a real, personally owned local AI.**
 
-[![Release build](https://github.com/TheRealJesusTheHacker/Cyra-Helper/actions/workflows/release.yml/badge.svg?style=flat-square)](https://github.com/TheRealJesusTheHacker/Cyra-Helper/actions/workflows/release.yml)
+[![Release build](https://github.com/TheRealJesusTheHacker/Pepper-Helper/actions/workflows/release.yml/badge.svg?style=flat-square)](https://github.com/TheRealJesusTheHacker/Pepper-Helper/actions/workflows/release.yml)
 [![Version](https://img.shields.io/badge/version-0.1.3-blue?style=flat-square)](helper/VERSION)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11-blue?style=flat-square)](requirements.txt)
-[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey?style=flat-square)](https://github.com/TheRealJesusTheHacker/Cyra-Helper/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows-lightgrey?style=flat-square)](https://github.com/TheRealJesusTheHacker/Pepper-Helper/releases)
 
-Cyra Helper is the volunteer compute client for Cyra. You know Folding@home, where people donate spare compute to simulate proteins? This is the same idea, pointed somewhere new: you lend your computer's downtime to strengthen a personal AI that one person actually owns and runs. Not a datacenter. Not a corporation. A real AI, running on real hardware, getting stronger because people like you pitched in.
+Pepper Helper is the volunteer compute client for Pepper. You know Folding@home, where people donate spare compute to simulate proteins? This is the same idea, pointed somewhere new: you lend your computer's downtime to strengthen a personal AI that one person actually owns and runs. Not a datacenter. Not a corporation. A real AI, running on real hardware, getting stronger because people like you pitched in.
 
 > The full start-to-finish volunteer walkthrough — install, pairing, GPU notes, resource controls, and troubleshooting — is in [HELPER.md](HELPER.md). This README is the complete reference for what the helper is, how it works, and how it is built.
 
 ## Overview
 
-Cyra renders a lot of images — thumbnails, graphics, and other visual work. That work piles up in a queue on Cyra's hub, and a queue is exactly the kind of thing spare GPUs chew through. Cyra Helper is the other half of that arrangement:
+Pepper renders a lot of images — thumbnails, graphics, and other visual work. That work piles up in a queue on Pepper's hub, and a queue is exactly the kind of thing spare GPUs chew through. Pepper Helper is the other half of that arrangement:
 
 - **The hub** (on the owner's side, not in this repository) holds the render queue and hands out one job at a time.
 - **The helper** (this repository) runs on a volunteer's Windows PC, fetches a job only when the PC is idle, renders the image locally with Stable Diffusion, and posts the finished PNG back to the hub.
 
-That is the whole job. The helper receives a render prompt and returns an image. It never receives Cyra's memory, conversations, tools, or files — see [What it touches — and what it never touches](#what-it-touches--and-what-it-never-touches).
+That is the whole job. The helper receives a render prompt and returns an image. It never receives Pepper's memory, conversations, tools, or files — see [What it touches — and what it never touches](#what-it-touches--and-what-it-never-touches).
 
 ### Status
 
 - **Version:** 0.1.3 — the version source is [`helper/VERSION`](helper/VERSION).
-- **Latest release:** `v0.1.3`, published on this repository's [Releases](https://github.com/TheRealJesusTheHacker/Cyra-Helper/releases) page as `CyraHelper-0.1.3-win64.zip` together with a `SHA256SUMS-win64` checksum file.
+- **Latest release:** `v0.1.3`, published on this repository's [Releases](https://github.com/TheRealJesusTheHacker/Pepper-Helper/releases) page as `PepperHelper-0.1.3-win64.zip` together with a `SHA256SUMS-win64` checksum file.
 - **Platform:** Windows. The client is written in Python 3.11 and packaged with PyInstaller as a one-directory bundle.
 - **Protocol:** helper↔hub protocol v1, defined in [`helper/protocol.py`](helper/protocol.py). Helper and hub exchange the protocol version on every request; a mismatch stops the helper and tells the volunteer to update.
 
@@ -40,11 +40,11 @@ Anyone with a Windows PC — especially a gaming GPU sitting idle while its owne
 
 - **Idle-only work.** The worker only fetches a job when CPU use is below the idle threshold (40% by default) and no fullscreen application is running. When you come back to your computer, it stops picking up new work.
 - **Local Stable Diffusion rendering.** Images are rendered on your own GPU (or CPU) with the `runwayml/stable-diffusion-v1-5` model by default. The pipeline loads lazily on the first job and stays in memory for the rest of the session.
-- **Consent before big downloads — with the real size.** If the hub asks for a model you do not have, the app first looks up the model's real size from Hugging Face hub metadata and states that figure in the consent prompt; if the lookup fails, the prompt says the size is unknown instead of quoting a vague figure. The app asks before downloading and remembers each answer, so every model is only asked about once. Approvals persist in `%APPDATA%\CyraHelper\known_models.json`; console mode can also pre-approve models with `--allow-model`.
-- **Optional local audit log (opt-in, off by default).** Turn it on (`CYRA_HELPER_AUDIT_LOG=1`, or `--audit-log` in console mode) and every job your PC renders is recorded locally — job ID, model, timestamp, and prompt — in `%APPDATA%\CyraHelper\audit_log.jsonl`, so you can see exactly what your machine was asked to render. The log never leaves your PC; with the setting off, nothing is written.
+- **Consent before big downloads — with the real size.** If the hub asks for a model you do not have, the app first looks up the model's real size from Hugging Face hub metadata and states that figure in the consent prompt; if the lookup fails, the prompt says the size is unknown instead of quoting a vague figure. The app asks before downloading and remembers each answer, so every model is only asked about once. Approvals persist in `%APPDATA%\PepperHelper\known_models.json`; console mode can also pre-approve models with `--allow-model`.
+- **Optional local audit log (opt-in, off by default).** Turn it on (`PEPPER_HELPER_AUDIT_LOG=1`, or `--audit-log` in console mode) and every job your PC renders is recorded locally — job ID, model, timestamp, and prompt — in `%APPDATA%\PepperHelper\audit_log.jsonl`, so you can see exactly what your machine was asked to render. The log never leaves your PC; with the setting off, nothing is written.
 - **Safe model loading.** A hub-supplied model ID must be a plain Hugging Face `owner/repo` identifier — local paths and `.` / `..` path segments are rejected. Models load with safetensors weights only (`use_safetensors=True`) and remote code execution disabled (`trust_remote_code=False`).
 - **Pause that stops new jobs immediately.** The Pause button (or Ctrl+C in console mode) stops new jobs at once. A render already in flight runs to completion first — renders are not preemptible, so expect the GPU to stay busy for a few minutes after you return.
-- **GUI and console modes.** Run the windowed tkinter app, or run headless with `--console` on a spare rig. A debug twin, `CyraHelper-debug.exe`, ships next to the main executable and prints everything to a terminal for troubleshooting.
+- **GUI and console modes.** Run the windowed tkinter app, or run headless with `--console` on a spare rig. A debug twin, `PepperHelper-debug.exe`, ships next to the main executable and prints everything to a terminal for troubleshooting.
 - **Contribution stats.** Jobs completed, images rendered, and time contributed — shown in the main window and printed in console mode.
 - **Heartbeats that survive long renders.** The worker heartbeats every 30 seconds, and it keeps sending busy heartbeats while a render runs, so a long job does not make a healthy helper look dead to the hub.
 - **Honest failure reporting.** Unsupported job types, malformed hub payloads, jobs without a usable ID, and render errors are reported back or surfaced as a status — they do not silently kill the worker loop. Results are posted with a longer timeout and one retry, because the result is the whole point of the job.
@@ -53,9 +53,9 @@ Anyone with a Windows PC — especially a gaming GPU sitting idle while its owne
 ## How it works
 
 ```text
-Volunteer PC                                        Cyra hub
+Volunteer PC                                        Pepper hub
 ┌─────────────────────────────┐                    ┌──────────────────┐
-│ Cyra Helper                 │   Tailscale only   │  Render queue    │
+│ Pepper Helper                 │   Tailscale only   │  Render queue    │
 │                             │ ◄────────────────► │  /helper/v1/*    │
 │  1. Pair once (see below)   │                    │                  │
 │  2. Heartbeat every 30 s    │                    └──────────────────┘
@@ -85,7 +85,7 @@ There is no approval gate. When you hit **Connect** in the setup wizard, the app
 
 Later launches go straight to the main window — pairing happens once. Registration (`POST /helper/v1/register`) sends the protocol version, a freshly minted helper ID (`helper-` plus 12 lowercase hex characters), the helper name (1–64 characters, no control characters), the platform (`windows`), and a capabilities block probed from the machine: CPU count, RAM in GB, GPU name, VRAM in GB, and whether CUDA is available.
 
-The returned identity is stored at `%APPDATA%\CyraHelper\helper.json`:
+The returned identity is stored at `%APPDATA%\PepperHelper\helper.json`:
 
 ```json
 {
@@ -104,7 +104,7 @@ Token and identity handling was hardened across the 2026-10-13 and 2026-10-19 sw
 - **Registration responses are validated the same way.** A 200 response without a usable token fails at registration with a clear message, a non-JSON response fails with a clear message instead of a parser error, and a non-string `hub_id` is dropped rather than persisted.
 - **The identity file is written atomically.** The app writes a temporary file, restricts it (best-effort `0600`; on Windows `os.chmod` only honors the read-only bit, so this is defense-in-depth, not a guarantee), then replaces the live file — a crash mid-write cannot leave a torn identity behind. **Unpair** from the main window deletes both the identity file and any leftover temporary copy, stops the worker, and returns to the setup wizard.
 
-Terminal hub answers stop the worker with a status the volunteer can act on: `400` is a protocol mismatch (“update your Cyra Helper”), `401` is a bad token (“re-pair in the app”), and `403` is `blocked`.
+Terminal hub answers stop the worker with a status the volunteer can act on: `400` is a protocol mismatch (“update your Pepper Helper”), `401` is a bad token (“re-pair in the app”), and `403` is `blocked`.
 
 ### Worker loop
 
@@ -143,21 +143,21 @@ A `media.render` job carries `job_id`, `type: "media.render"`, and the render `p
 
 **It sees:** render prompts (like “a neon doberman logo, dark background”) and coarse resource stats (CPU %, memory %, free VRAM) so the hub knows you are alive and what your machine can handle.
 
-**It never sees:** Cyra's memory. Her conversations. Her tools. Her files. Your files. None of that ever leaves the hub — the helper only ever receives a prompt and returns an image. That is the whole relationship, by design.
+**It never sees:** Pepper's memory. Her conversations. Her tools. Her files. Your files. None of that ever leaves the hub — the helper only ever receives a prompt and returns an image. That is the whole relationship, by design.
 
 ## Install
 
 You need a Windows PC and [Tailscale](https://tailscale.com/download) (free) — it is the private network the hub lives on.
 
 1. Install Tailscale. You do not need to sign in yourself — the auth key in step 3 handles joining.
-2. Download `CyraHelper-<version>-win64.zip` from the [Releases](https://github.com/TheRealJesusTheHacker/Cyra-Helper/releases) page and unzip it anywhere. Each release also ships a `SHA256SUMS-win64` file — verify the download in PowerShell before unzipping:
+2. Download `PepperHelper-<version>-win64.zip` from the [Releases](https://github.com/TheRealJesusTheHacker/Pepper-Helper/releases) page and unzip it anywhere. Each release also ships a `SHA256SUMS-win64` file — verify the download in PowerShell before unzipping:
 
    ```powershell
-   Get-FileHash .\CyraHelper-<version>-win64.zip -Algorithm SHA256
+   Get-FileHash .\PepperHelper-<version>-win64.zip -Algorithm SHA256
    ```
 
    Compare the printed hash with the one in `SHA256SUMS-win64`.
-3. Run `CyraHelper.exe`. First run asks for three things: the hub address, a helper name, and the Tailscale auth key from the project owner.
+3. Run `PepperHelper.exe`. First run asks for three things: the hub address, a helper name, and the Tailscale auth key from the project owner.
 4. Hit **Connect**. The app joins the network, checks the hub, registers itself, and starts working when your PC idles.
 
 Windows SmartScreen will warn you the app is unsigned (“Unknown publisher”). Click *More info → Run anyway*. The code is open in this repository — you can read every line before you run it.
@@ -168,18 +168,18 @@ The full volunteer walkthrough — GPU notes, resource controls, and troubleshoo
 
 ### GUI (default)
 
-Run `CyraHelper.exe`. On first run you get the setup wizard; afterwards the main window shows the status (Idle / Working / Paused), your contribution stats (jobs completed, images rendered, time contributed), and **Pause/Resume** and **Unpair** controls.
+Run `PepperHelper.exe`. On first run you get the setup wizard; afterwards the main window shows the status (Idle / Working / Paused), your contribution stats (jobs completed, images rendered, time contributed), and **Pause/Resume** and **Unpair** controls.
 
 ### Console / headless
 
 ```bat
-CyraHelper.exe --console
+PepperHelper.exe --console
 ```
 
 First run still needs the GUI once to pair — or pair unattended with a config file:
 
 ```bat
-CyraHelper.exe --console --config helper-config.json
+PepperHelper.exe --console --config helper-config.json
 ```
 
 ```json
@@ -201,31 +201,31 @@ These options are defined by the entry point in [`helper/main.py`](helper/main.p
 |---|---|---|
 | `--console` | off (GUI) | Run the headless worker with no window. |
 | `--config <path>` | — | JSON file with `hub_base` and `name` for unattended first registration in console mode. |
-| `--idle-cpu <percent>` | `40` | CPU % below which the machine counts as idle. Must be between 0 and 100 — out-of-range values are rejected instead of silently disabling or forcing the idle gate. Lower means pickier. Example: `CyraHelper.exe --console --idle-cpu 25`. |
+| `--idle-cpu <percent>` | `40` | CPU % below which the machine counts as idle. Must be between 0 and 100 — out-of-range values are rejected instead of silently disabling or forcing the idle gate. Lower means pickier. Example: `PepperHelper.exe --console --idle-cpu 25`. |
 | `--allow-model <owner/repo>` | — | Pre-approve a Hugging Face model for download with no prompt. Repeatable. The default model is always allowed. |
-| `--audit-log` | off | Console mode: keep a local log of rendered prompts (job ID, model, time, prompt) at `%APPDATA%\CyraHelper\audit_log.jsonl`. The log never leaves the PC. GUI launches can opt in with the `CYRA_HELPER_AUDIT_LOG=1` environment variable instead. |
+| `--audit-log` | off | Console mode: keep a local log of rendered prompts (job ID, model, time, prompt) at `%APPDATA%\PepperHelper\audit_log.jsonl`. The log never leaves the PC. GUI launches can opt in with the `PEPPER_HELPER_AUDIT_LOG=1` environment variable instead. |
 
 ### Troubleshooting
 
-Run `CyraHelper-debug.exe` from a terminal and send in what it prints. Common problems and fixes — unreachable hub, protocol mismatch, blocked, bad token, out-of-VRAM renders — are tabulated in [HELPER.md](HELPER.md#8-troubleshooting).
+Run `PepperHelper-debug.exe` from a terminal and send in what it prints. Common problems and fixes — unreachable hub, protocol mismatch, blocked, bad token, out-of-VRAM renders — are tabulated in [HELPER.md](HELPER.md#8-troubleshooting).
 
 ## Configuration
 
-Cyra Helper has no central settings file. Its one environment-variable setting is the opt-in audit log (below); the rest of its state is deliberately small:
+Pepper Helper has no central settings file. Its one environment-variable setting is the opt-in audit log (below); the rest of its state is deliberately small:
 
 | What | Where | Notes |
 |---|---|---|
-| Identity and worker token | `%APPDATA%\CyraHelper\helper.json` | Written at pairing; validated on every load; deleted by Unpair. See [Pairing and the hub token](#pairing-and-the-hub-token). |
-| Approved models | `%APPDATA%\CyraHelper\known_models.json` | The set of model IDs you have approved, so each model is only asked about once. Written atomically, like the identity file. |
+| Identity and worker token | `%APPDATA%\PepperHelper\helper.json` | Written at pairing; validated on every load; deleted by Unpair. See [Pairing and the hub token](#pairing-and-the-hub-token). |
+| Approved models | `%APPDATA%\PepperHelper\known_models.json` | The set of model IDs you have approved, so each model is only asked about once. Written atomically, like the identity file. |
 | Unattended pairing | A JSON file you pass with `--config` | Only `hub_base` and `name`; used once for a console-mode first registration. |
 | Idle threshold / pre-approved models | `--idle-cpu` / `--allow-model` flags | Per-launch settings; nothing is persisted for them. |
-| Prompt audit log (opt-in) | `%APPDATA%\CyraHelper\audit_log.jsonl` | Off by default. Enable with `CYRA_HELPER_AUDIT_LOG=1` or `--audit-log` (console). One JSON line per rendered job: job ID, model, timestamp, prompt. Local only — never sent to the hub or anywhere else. |
+| Prompt audit log (opt-in) | `%APPDATA%\PepperHelper\audit_log.jsonl` | Off by default. Enable with `PEPPER_HELPER_AUDIT_LOG=1` or `--audit-log` (console). One JSON line per rendered job: job ID, model, timestamp, prompt. Local only — never sent to the hub or anywhere else. |
 
-Deleting `%APPDATA%\CyraHelper` removes all of the app's local state.
+Deleting `%APPDATA%\PepperHelper` removes all of the app's local state.
 
 ## Uninstall
 
-Close the app, delete the folder you unzipped, and delete `%APPDATA%\CyraHelper`. That is it — no registry entries, no services, no leftovers. Optionally remove the machine from Tailscale in the Tailscale app, and uninstall Tailscale itself if you do not use it for anything else.
+Close the app, delete the folder you unzipped, and delete `%APPDATA%\PepperHelper`. That is it — no registry entries, no services, no leftovers. Optionally remove the machine from Tailscale in the Tailscale app, and uninstall Tailscale itself if you do not use it for anything else.
 
 ## Build from source
 
@@ -233,12 +233,12 @@ Close the app, delete the folder you unzipped, and delete `%APPDATA%\CyraHelper`
 packaging\build_helper.bat
 ```
 
-You need Python 3.11 on Windows. The script creates `.venv` if needed, installs the hash-verified lock [`packaging/requirements-ci.lock.txt`](packaging/requirements-ci.lock.txt) (`pip install --require-hashes` — the runtime dependencies plus PyInstaller, every package checked against the sha256 the index publishes for it), builds with [`packaging/cyra-helper.spec`](packaging/cyra-helper.spec), checks that `dist\CyraHelper\CyraHelper.exe` exists, and zips the bundle to `dist\CyraHelper-<version>-win64.zip`, taking the version from `helper/VERSION`.
+You need Python 3.11 on Windows. The script creates `.venv` if needed, installs the hash-verified lock [`packaging/requirements-ci.lock.txt`](packaging/requirements-ci.lock.txt) (`pip install --require-hashes` — the runtime dependencies plus PyInstaller, every package checked against the sha256 the index publishes for it), builds with [`packaging/pepper-helper.spec`](packaging/pepper-helper.spec), checks that `dist\PepperHelper\PepperHelper.exe` exists, and zips the bundle to `dist\PepperHelper-<version>-win64.zip`, taking the version from `helper/VERSION`.
 
 Packaging notes, from the spec file:
 
 - **One-directory, not one-file.** Torch and diffusers ship large native DLLs; a one-directory bundle keeps them as real files the loader can find instead of unpacking a one-file bundle into a temp directory on every launch.
-- **Two executables ship together:** `CyraHelper.exe` (windowed) and `CyraHelper-debug.exe` (console twin for crash logging and troubleshooting).
+- **Two executables ship together:** `PepperHelper.exe` (windowed) and `PepperHelper-debug.exe` (console twin for crash logging and troubleshooting).
 - **Unsigned.** Local and release builds are unsigned, so SmartScreen warns on first run (see [Install](#install)).
 
 Releases are built by [`.github/workflows/release.yml`](.github/workflows/release.yml) on `windows-latest`: pushing a `v*` tag stamps the version from `helper/VERSION`, installs the hash-verified lock [`packaging/requirements-ci.lock.txt`](packaging/requirements-ci.lock.txt) (the CI pin list is [`packaging/requirements-ci.txt`](packaging/requirements-ci.txt)), builds with PyInstaller, and publishes the zip plus `SHA256SUMS-win64` straight to the GitHub Release. A manual `workflow_dispatch` run builds only, with no upload. Dependabot is configured in [`.github/dependabot.yml`](.github/dependabot.yml) for weekly pip and GitHub Actions update proposals.
@@ -278,7 +278,7 @@ Verified against a fresh snapshot of this repository at version 0.1.2: **127 tes
 
 ## Project history
 
-This repository was formerly named **Jade-Helper**. It was renamed to **Cyra-Helper** on 2026-10-18 as part of the J.A.D.E. → Cyra rename; the product name is Cyra Helper everywhere.
+This repository was formerly named **Jade-Helper**. It was renamed to **Pepper-Helper** on 2026-10-18 as part of the J.A.D.E. → Pepper rename; the product name is Pepper Helper everywhere.
 
 ---
 

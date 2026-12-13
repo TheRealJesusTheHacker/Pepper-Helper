@@ -9,7 +9,7 @@ Default model: runwayml/stable-diffusion-v1-5
     multi-gig model without the volunteer's say-so: the first job that
     names an unapproved model triggers an approval prompt (GUI dialog in
     the app, y/n in console mode), and approvals are remembered in
-    %APPDATA%/CyraHelper/known_models.json so each model is only asked
+    %APPDATA%/PepperHelper/known_models.json so each model is only asked
     about once. Pre-approve models with --allow-model (console).
     Before the prompt is shown, the model's real download size is
     looked up from Hugging Face hub metadata and stated in the prompt;
@@ -18,10 +18,10 @@ Default model: runwayml/stable-diffusion-v1-5
 
 Audit log (JH2-11, opt-in, default OFF): a compromised hub could make
 volunteers render arbitrary content with zero local trace. When the
-volunteer enables it (the CYRA_HELPER_AUDIT_LOG environment variable,
+volunteer enables it (the PEPPER_HELPER_AUDIT_LOG environment variable,
 or --audit-log in console mode), every job the helper attempts to
 render is appended to a LOCAL log — job id / model / timestamp /
-prompt — at %APPDATA%/CyraHelper/audit_log.jsonl. The log is never
+prompt — at %APPDATA%/PepperHelper/audit_log.jsonl. The log is never
 sent anywhere by this feature; it exists so the volunteer can see
 what their machine was asked to render. With the setting off (the
 default), nothing is written and behaviour is unchanged.
@@ -61,12 +61,12 @@ consent_callback = None
 
 # JH2-11: opt-in local audit log of rendered prompts. OFF by default —
 # audit_log_opt_in is set by the host only when the volunteer turns the
-# log on (--audit-log in console mode); the CYRA_HELPER_AUDIT_LOG
+# log on (--audit-log in console mode); the PEPPER_HELPER_AUDIT_LOG
 # environment variable is the other switch, so GUI launches can opt in
 # too. record_render_audit() checks audit_log_enabled() before it
 # touches any path or file, so with the setting off no code path in
 # this feature writes anything.
-AUDIT_LOG_ENV = "CYRA_HELPER_AUDIT_LOG"
+AUDIT_LOG_ENV = "PEPPER_HELPER_AUDIT_LOG"
 audit_log_opt_in = False
 
 _MIN_DIM, _MAX_DIM = 64, 2048
@@ -227,7 +227,7 @@ def audit_log_enabled() -> bool:
     """True only when the volunteer has opted in to the audit log.
 
     Opt-in is the host-set ``audit_log_opt_in`` flag (--audit-log in
-    console mode) or the CYRA_HELPER_AUDIT_LOG environment variable
+    console mode) or the PEPPER_HELPER_AUDIT_LOG environment variable
     set to a truthy value (1 / true / yes / on). Anything else —
     including the variable being unset — is OFF.
     """
@@ -254,7 +254,7 @@ def record_render_audit(job_id: str, params: dict) -> None:
     the log this returns before resolving any path or touching the
     filesystem — byte-for-byte the pre-feature behaviour. When enabled,
     one JSON line with job_id / model / timestamp / prompt is appended
-    to the local log (%APPDATA%/CyraHelper/audit_log.jsonl). The entry
+    to the local log (%APPDATA%/PepperHelper/audit_log.jsonl). The entry
     is written locally only; nothing in this feature transmits it
     anywhere. A failed write never fails the job (the same best-effort
     posture as _save_known_models).
